@@ -19,10 +19,51 @@ const error = document.getElementById("sj-error");
  * @type {HTMLPreElement}
  */
 const errorCode = document.getElementById("sj-error-code");
+const loadingPanel = document.getElementById("loading-panel");
+const loadingBar = document.getElementById("loading-bar");
+const loadingStatus = document.getElementById("loading-status");
 
 let scramjet;
 let connection;
 let runtimePromise;
+let loadingTimer;
+let loadingStartedAt;
+
+function formatRemainingTime(seconds) {
+	if (seconds >= 60)
+		return `about ${Math.ceil(seconds / 60)} minute(s) remaining`;
+	return `about ${Math.max(1, seconds)} second(s) remaining`;
+}
+
+function updateLoading(progress) {
+	const elapsedSeconds = (performance.now() - loadingStartedAt) / 1000;
+	const estimatedTotal = elapsedSeconds / (progress / 100);
+	const remainingSeconds = Math.ceil(estimatedTotal - elapsedSeconds);
+	loadingBar.style.width = `${progress}%`;
+	loadingStatus.textContent =
+		progress >= 99
+			? "100% · Complete"
+			: `${Math.round(progress)}% · ${formatRemainingTime(remainingSeconds)}`;
+}
+
+function beginLoading() {
+	loadingStartedAt = performance.now();
+	loadingPanel.hidden = false;
+	updateLoading(4);
+	loadingTimer = setInterval(() => {
+		const elapsed = performance.now() - loadingStartedAt;
+		const progress = Math.min(92, 4 + Math.sqrt(elapsed / 60000) * 88);
+		updateLoading(progress);
+	}, 500);
+}
+
+function finishLoading() {
+	clearInterval(loadingTimer);
+	updateLoading(100);
+	setTimeout(() => {
+		loadingPanel.hidden = true;
+	}, 700);
+}
 
 function loadScript(source) {
 	return new Promise((resolve, reject) => {
@@ -37,9 +78,9 @@ function loadScript(source) {
 async function loadRuntime() {
 	if (!runtimePromise) {
 		runtimePromise = Promise.all([
-		loadScript("/scram/scramjet.all.js"),
-		loadScript("/baremux/index.js"),
-	]);
+			loadScript("/scram/scramjet.all.js"),
+			loadScript("/baremux/index.js"),
+		]);
 	}
 
 	await runtimePromise;
@@ -57,10 +98,12 @@ async function loadRuntime() {
 
 form.addEventListener("submit", async (event) => {
 	event.preventDefault();
+	beginLoading();
 
 	try {
 		await Promise.all([registerSW(), loadRuntime()]);
 	} catch (err) {
+		clearInterval(loadingTimer);
 		error.textContent = "Failed to register service worker.";
 		errorCode.textContent = err.toString();
 		throw err;
@@ -83,6 +126,7 @@ form.addEventListener("submit", async (event) => {
 	}
 	const frame = scramjet.createFrame();
 	frame.frame.id = "sj-frame";
+	frame.frame.addEventListener("load", finishLoading, { once: true });
 	document.body.appendChild(frame.frame);
 	frame.go(url);
 });

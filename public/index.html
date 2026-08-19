@@ -6,7 +6,7 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
 		/>
-		<title>Scramjet</title>
+		<title>Golden Eagle Proxy</title>
 
 		<link rel="shortcut icon" content="favicon.webp" />
 
@@ -19,20 +19,17 @@
 	</head>
 
 	<body>
-		<div title="Scramjet Logo" class="flex-center logo-wrapper header-center">
+		<div
+			title="Golden Eagle Proxy"
+			class="flex-center logo-wrapper header-center"
+		>
 			<img
 				class="logo"
 				src="https://instasize.com/api/image/f458c4ffd55207110f3a2e508b08cd0e7fa050ae4fa4c546564a5605619c5121.webp"
-				alt="Scramjet"
+				alt="Golden Eagle Proxy"
 			/>
-			<h1>Scramjet | MW</h1>
-		</div>
-		<div class="flex-center desc left-margin">
-			<p>
-				Scramjet is an experimental interception based web proxy designed to
-				evade internet censorship, bypass arbitrary web browser restrictions and
-				innovate web proxy technologies.
-			</p>
+			<h1>Golden Eagle Proxy</h1>
+			<span class="creator">by Camdyn Kron</span>
 		</div>
 
 		<form id="sj-form" class="flex-center">
@@ -41,29 +38,23 @@
 				value="https://www.google.com/search?q=%s"
 				type="hidden"
 			/>
-			<input id="sj-address" type="text" placeholder="Search the web freely" />
+			<input id="sj-address" type="text" aria-label="Website address" />
 		</form>
-		<div class="desc left-margin">
+		<div id="loading-panel" class="loading-panel" hidden>
+			<div class="loading-label">Loading website</div>
+			<div class="loading-track" aria-hidden="true">
+				<div id="loading-bar" class="loading-bar"></div>
+			</div>
+			<div id="loading-status" class="loading-status" role="status">
+				0% · Calculating time remaining
+			</div>
+		</div>
+		<div class="error-message">
 			<p id="sj-error"></p>
 			<pre id="sj-error-code"></pre>
 		</div>
 		<footer>
-			<div>
-				<a
-					title="The Mercury Workshop GitHub organization"
-					href="https://github.com/MercuryWorkshop"
-					>Mercury Workshop</a
-				>
-				<a
-					title="The example demo app for Scramjet"
-					href="https://github.com/MercuryWorkshop/Scramjet-Demo"
-					>GitHub</a
-				>
-				<a title="License information" href="credits.html">Credits</a>
-			</div>
-			<div>
-				<span>Scramjet &copy; MW 2025</span>
-			</div>
+			<span>Credits to Scramjet</span>
 		</footer>
 	</body>
 </html>

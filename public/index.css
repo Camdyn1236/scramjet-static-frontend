@@ -56,6 +56,12 @@ body {
 
 .logo-wrapper h1 {
 	color: white;
+	margin-bottom: 4px;
+}
+
+.creator {
+	color: rgba(255, 255, 255, 0.7);
+	font-size: 15px;
 }
 
 footer {
@@ -67,33 +73,47 @@ footer {
 	margin-bottom: 20px;
 }
 
-footer > div {
-	display: flex;
-	justify-content: left;
-	align-items: center;
-	flex-wrap: wrap;
-	margin-bottom: 15px;
-}
-
-footer a,
 footer span {
 	margin: 0 15px;
-	text-decoration: none;
 	color: #fff;
 	font-size: 15px;
 }
 
-footer a {
-	cursor: pointer;
+.loading-panel {
+	width: min(350px, calc(100vw - 32px));
+	margin: 24px auto 0;
+	color: #fff;
+	text-align: center;
 }
 
-footer a:hover {
-	text-decoration: underline;
+.loading-label {
+	font-size: 15px;
+	margin-bottom: 10px;
 }
 
-.desc p {
-	width: 560px;
-	color: rgba(253, 253, 253, 0.514);
+.loading-track {
+	height: 8px;
+	background: rgba(255, 255, 255, 0.2);
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.loading-bar {
+	height: 100%;
+	width: 0;
+	background: #fff;
+	border-radius: inherit;
+	transition: width 0.45s ease;
+}
+
+.loading-status {
+	margin-top: 9px;
+	font-size: 13px;
+	color: rgba(255, 255, 255, 0.75);
+}
+
+.error-message {
+	margin: 0 16px;
 }
 
 #sj-address {
