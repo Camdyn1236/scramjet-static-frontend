@@ -1,4 +1,59 @@
 "use strict";
+const appShell = document.getElementById("app-shell");
+const lockScreen = document.getElementById("lock-screen");
+
+async function initializeSiteLock() {
+	const { supabaseUrl, supabaseAnonKey } = globalThis._CONFIG || {};
+	if (!supabaseUrl || !supabaseAnonKey || !globalThis.supabase) return false;
+
+	try {
+		const client = globalThis.supabase.createClient(
+			supabaseUrl,
+			supabaseAnonKey
+		);
+		const { data, error } = await client
+			.from("site_settings")
+			.select("status")
+			.eq("id", "main")
+			.single();
+		if (error || data?.status !== "on") return false;
+
+		lockScreen.hidden = true;
+		appShell.hidden = false;
+		client
+			.channel("site-settings-live")
+			.on(
+				"postgres_changes",
+				{
+					event: "UPDATE",
+					schema: "public",
+					table: "site_settings",
+					filter: "id=eq.main",
+				},
+				(payload) => {
+					if (payload.new.status === "off") {
+						appShell.hidden = true;
+						lockScreen.hidden = false;
+					} else if (payload.new.status === "on") {
+						lockScreen.hidden = true;
+						appShell.hidden = false;
+					}
+				}
+			)
+			.subscribe();
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+initializeSiteLock().then((isUnlocked) => {
+	if (!isUnlocked) {
+		appShell.hidden = true;
+		lockScreen.hidden = false;
+	}
+});
+
 /**
  * @type {HTMLFormElement}
  */
