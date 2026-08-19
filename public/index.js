@@ -21,36 +21,41 @@ async function initializeSiteLock() {
 		const rows = await response.json();
 		const isUnlocked = rows[0]?.status === "on";
 
-		if (globalThis.supabase) {
-			try {
-				const client = globalThis.supabase.createClient(
-					supabaseUrl,
-					supabaseAnonKey
-				);
-				client
-					.channel("site-settings-live")
-					.on(
-						"postgres_changes",
-						{
-							event: "UPDATE",
-							schema: "public",
-							table: "site_settings",
-							filter: "id=eq.main",
-						},
-						(payload) => {
-							const unlocked = payload.new.status === "on";
-							appShell.hidden = !unlocked;
-							lockScreen.hidden = unlocked;
-						}
-					)
-					.subscribe();
-			} catch {}
-		}
+		connectRealtime(supabaseUrl, supabaseAnonKey);
 
 		return isUnlocked;
 	} catch {
 		return false;
 	}
+}
+
+async function connectRealtime(supabaseUrl, supabaseAnonKey) {
+	try {
+		if (!globalThis.supabase) {
+			await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+		}
+		const client = globalThis.supabase.createClient(
+			supabaseUrl,
+			supabaseAnonKey
+		);
+		client
+			.channel("site-settings-live")
+			.on(
+				"postgres_changes",
+				{
+					event: "UPDATE",
+					schema: "public",
+					table: "site_settings",
+					filter: "id=eq.main",
+				},
+				(payload) => {
+					const unlocked = payload.new.status === "on";
+					appShell.hidden = !unlocked;
+					lockScreen.hidden = unlocked;
+				}
+			)
+			.subscribe();
+	} catch {}
 }
 
 initializeSiteLock().then((isUnlocked) => {
