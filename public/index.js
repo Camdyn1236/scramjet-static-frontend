@@ -28,6 +28,7 @@ let connection;
 let runtimePromise;
 let loadingTimer;
 let loadingStartedAt;
+const minimumLoadingTime = 25000;
 
 function formatRemainingTime(seconds) {
 	if (seconds >= 60)
@@ -59,11 +60,19 @@ function beginLoading() {
 
 function finishLoading() {
 	clearInterval(loadingTimer);
-	updateLoading(100);
-	document.getElementById("sj-frame").style.visibility = "visible";
+	const elapsed = performance.now() - loadingStartedAt;
+	const remaining = Math.max(0, minimumLoadingTime - elapsed);
+	loadingBar.style.width = "96%";
+	loadingStatus.textContent = `96% · Finishing in ${formatRemainingTime(
+		Math.ceil(remaining / 1000)
+	)}`;
 	setTimeout(() => {
-		loadingPanel.hidden = true;
-	}, 700);
+		updateLoading(100);
+		document.getElementById("sj-frame").style.visibility = "visible";
+		setTimeout(() => {
+			loadingPanel.hidden = true;
+		}, 700);
+	}, remaining);
 }
 
 function loadScript(source) {
