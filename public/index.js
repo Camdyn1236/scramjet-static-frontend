@@ -16,10 +16,6 @@ async function initializeSiteLock() {
 			.select("status")
 			.eq("id", "main")
 			.single();
-		if (error || data?.status !== "on") return false;
-
-		lockScreen.hidden = true;
-		appShell.hidden = false;
 		client
 			.channel("site-settings-live")
 			.on(
@@ -41,7 +37,7 @@ async function initializeSiteLock() {
 				}
 			)
 			.subscribe();
-		return true;
+		return !error && data?.status === "on";
 	} catch {
 		return false;
 	}
