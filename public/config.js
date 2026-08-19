@@ -1,5 +1,5 @@
 globalThis._CONFIG = {
 	wispUrl: "wss://scramjet-wisp-server.onrender.com/wisp/",
-	supabaseUrl: "https://YOUR_PROJECT.supabase.co",
-	supabaseAnonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY",
+	supabaseUrl: "https://ntnjvjqqctwspineeyzg.supabase.co",
+	supabaseAnonKey: "sb_publishable_YZsiXHbVEy7KSPnWh7kX8g_xXUlvoHH",
 };
