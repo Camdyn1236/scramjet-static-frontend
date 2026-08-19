@@ -60,6 +60,7 @@ function beginLoading() {
 function finishLoading() {
 	clearInterval(loadingTimer);
 	updateLoading(100);
+	document.getElementById("sj-frame").style.visibility = "visible";
 	setTimeout(() => {
 		loadingPanel.hidden = true;
 	}, 700);
@@ -126,6 +127,7 @@ form.addEventListener("submit", async (event) => {
 	}
 	const frame = scramjet.createFrame();
 	frame.frame.id = "sj-frame";
+	frame.frame.style.visibility = "hidden";
 	frame.frame.addEventListener("load", finishLoading, { once: true });
 	document.body.appendChild(frame.frame);
 	frame.go(url);
