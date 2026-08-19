@@ -4,40 +4,47 @@ const lockScreen = document.getElementById("lock-screen");
 
 async function initializeSiteLock() {
 	const { supabaseUrl, supabaseAnonKey } = globalThis._CONFIG || {};
-	if (!supabaseUrl || !supabaseAnonKey || !globalThis.supabase) return false;
+	if (!supabaseUrl || !supabaseAnonKey) return false;
 
 	try {
-		const client = globalThis.supabase.createClient(
-			supabaseUrl,
-			supabaseAnonKey
-		);
-		const { data, error } = await client
-			.from("site_settings")
-			.select("status")
-			.eq("id", "main")
-			.single();
-		client
-			.channel("site-settings-live")
-			.on(
-				"postgres_changes",
-				{
-					event: "UPDATE",
-					schema: "public",
-					table: "site_settings",
-					filter: "id=eq.main",
+		const response = await fetch(
+			`${supabaseUrl}/rest/v1/site_settings?select=status&id=eq.main`,
+			{
+				headers: {
+					apikey: supabaseAnonKey,
+					Authorization: `Bearer ${supabaseAnonKey}`,
 				},
-				(payload) => {
-					if (payload.new.status === "off") {
-						appShell.hidden = true;
-						lockScreen.hidden = false;
-					} else if (payload.new.status === "on") {
-						lockScreen.hidden = true;
-						appShell.hidden = false;
+			}
+		);
+		if (!response.ok) return false;
+		const rows = await response.json();
+		const isUnlocked = rows[0]?.status === "on";
+
+		if (globalThis.supabase) {
+			const client = globalThis.supabase.createClient(
+				supabaseUrl,
+				supabaseAnonKey
+			);
+			client
+				.channel("site-settings-live")
+				.on(
+					"postgres_changes",
+					{
+						event: "UPDATE",
+						schema: "public",
+						table: "site_settings",
+						filter: "id=eq.main",
+					},
+					(payload) => {
+						const unlocked = payload.new.status === "on";
+						appShell.hidden = !unlocked;
+						lockScreen.hidden = unlocked;
 					}
-				}
-			)
-			.subscribe();
-		return !error && data?.status === "on";
+				)
+				.subscribe();
+		}
+
+		return isUnlocked;
 	} catch {
 		return false;
 	}
