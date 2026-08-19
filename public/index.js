@@ -20,25 +20,46 @@ const error = document.getElementById("sj-error");
  */
 const errorCode = document.getElementById("sj-error-code");
 
-const { ScramjetController } = $scramjetLoadController();
+let scramjet;
+let connection;
+let runtimePromise;
 
-const scramjet = new ScramjetController({
-	files: {
-		wasm: "/scram/scramjet.wasm.wasm",
-		all: "/scram/scramjet.all.js",
-		sync: "/scram/scramjet.sync.js",
-	},
-});
+function loadScript(source) {
+	return new Promise((resolve, reject) => {
+		const script = document.createElement("script");
+		script.src = source;
+		script.onload = resolve;
+		script.onerror = () => reject(new Error(`Failed to load ${source}`));
+		document.head.appendChild(script);
+	});
+}
 
-scramjet.init();
+async function loadRuntime() {
+	if (!runtimePromise) {
+		runtimePromise = Promise.all([
+		loadScript("/scram/scramjet.all.js"),
+		loadScript("/baremux/index.js"),
+	]);
+	}
 
-const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+	await runtimePromise;
+	const { ScramjetController } = $scramjetLoadController();
+	scramjet = new ScramjetController({
+		files: {
+			wasm: "/scram/scramjet.wasm.wasm",
+			all: "/scram/scramjet.all.js",
+			sync: "/scram/scramjet.sync.js",
+		},
+	});
+	scramjet.init();
+	connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+}
 
 form.addEventListener("submit", async (event) => {
 	event.preventDefault();
 
 	try {
-		await registerSW();
+		await Promise.all([registerSW(), loadRuntime()]);
 	} catch (err) {
 		error.textContent = "Failed to register service worker.";
 		errorCode.textContent = err.toString();
