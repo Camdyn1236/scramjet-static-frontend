@@ -22,27 +22,29 @@ async function initializeSiteLock() {
 		const isUnlocked = rows[0]?.status === "on";
 
 		if (globalThis.supabase) {
-			const client = globalThis.supabase.createClient(
-				supabaseUrl,
-				supabaseAnonKey
-			);
-			client
-				.channel("site-settings-live")
-				.on(
-					"postgres_changes",
-					{
-						event: "UPDATE",
-						schema: "public",
-						table: "site_settings",
-						filter: "id=eq.main",
-					},
-					(payload) => {
-						const unlocked = payload.new.status === "on";
-						appShell.hidden = !unlocked;
-						lockScreen.hidden = unlocked;
-					}
-				)
-				.subscribe();
+			try {
+				const client = globalThis.supabase.createClient(
+					supabaseUrl,
+					supabaseAnonKey
+				);
+				client
+					.channel("site-settings-live")
+					.on(
+						"postgres_changes",
+						{
+							event: "UPDATE",
+							schema: "public",
+							table: "site_settings",
+							filter: "id=eq.main",
+						},
+						(payload) => {
+							const unlocked = payload.new.status === "on";
+							appShell.hidden = !unlocked;
+							lockScreen.hidden = unlocked;
+						}
+					)
+					.subscribe();
+			} catch {}
 		}
 
 		return isUnlocked;
