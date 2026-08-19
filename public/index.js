@@ -14,6 +14,7 @@ async function initializeSiteLock() {
 					apikey: supabaseAnonKey,
 					Authorization: `Bearer ${supabaseAnonKey}`,
 				},
+				cache: "no-store",
 			}
 		);
 		if (!response.ok) return false;
