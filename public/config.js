@@ -1,3 +1,3 @@
 globalThis._CONFIG = {
-	wispUrl: "wss://scramjet-wisp-server.onrender.com/wisp/",
+	wispUrl: "wss://scramjet-wisp-production.up.railway.app/wisp/",
 };
