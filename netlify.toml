@@ -1,0 +1,8 @@
+[build]
+  command = "pnpm run build:static"
+  publish = "public"
+
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
