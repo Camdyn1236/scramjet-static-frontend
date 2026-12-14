@@ -28,7 +28,7 @@ let connection;
 let runtimePromise;
 let loadingTimer;
 let loadingStartedAt;
-const minimumLoadingTime = 25000;
+let loadingDuration;
 
 function formatRemainingTime(seconds) {
 	if (seconds >= 60)
@@ -38,8 +38,9 @@ function formatRemainingTime(seconds) {
 
 function updateLoading(progress) {
 	const elapsedSeconds = (performance.now() - loadingStartedAt) / 1000;
-	const estimatedTotal = elapsedSeconds / (progress / 100);
-	const remainingSeconds = Math.ceil(estimatedTotal - elapsedSeconds);
+	const remainingSeconds = Math.ceil(
+		Math.max(0, loadingDuration / 1000 - elapsedSeconds),
+	);
 	loadingBar.style.width = `${progress}%`;
 	loadingStatus.textContent =
 		progress >= 99
@@ -49,11 +50,15 @@ function updateLoading(progress) {
 
 function beginLoading() {
 	loadingStartedAt = performance.now();
+	loadingDuration = 50000 + Math.random() * 30000;
 	loadingPanel.hidden = false;
 	updateLoading(4);
 	loadingTimer = setInterval(() => {
 		const elapsed = performance.now() - loadingStartedAt;
-		const progress = Math.min(92, 4 + Math.sqrt(elapsed / 60000) * 88);
+		const progress = Math.min(
+			92,
+			4 + Math.sqrt(elapsed / loadingDuration) * 88,
+		);
 		updateLoading(progress);
 	}, 500);
 }
@@ -61,7 +66,7 @@ function beginLoading() {
 function finishLoading() {
 	clearInterval(loadingTimer);
 	const elapsed = performance.now() - loadingStartedAt;
-	const remaining = Math.max(0, minimumLoadingTime - elapsed);
+	const remaining = Math.max(0, loadingDuration - elapsed);
 	loadingBar.style.width = "96%";
 	loadingStatus.textContent = `96% · Finishing in ${formatRemainingTime(
 		Math.ceil(remaining / 1000)
