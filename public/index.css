@@ -9,6 +9,56 @@
   --text: #eef3fb;
   --muted: #93a0b4;
   --blue: #75a7ff;
+  --toolbar: rgba(11, 17, 28, 0.94);
+  --address: #131e2e;
+}
+
+body[data-theme="ocean"] {
+  --bg: #071722;
+  --surface: #102633;
+  --surface-hover: #163243;
+  --line: #294a5d;
+  --text: #edf8ff;
+  --muted: #91adbb;
+  --blue: #55c8d5;
+  --toolbar: rgba(7, 23, 34, 0.94);
+  --address: #102633;
+}
+
+body[data-theme="forest"] {
+  --bg: #0c1511;
+  --surface: #14241b;
+  --surface-hover: #1b3024;
+  --line: #2c4938;
+  --text: #effaf3;
+  --muted: #98b0a2;
+  --blue: #69d49a;
+  --toolbar: rgba(12, 21, 17, 0.94);
+  --address: #14241b;
+}
+
+body[data-theme="sunset"] {
+  --bg: #191016;
+  --surface: #291923;
+  --surface-hover: #38212d;
+  --line: #503143;
+  --text: #fff1f4;
+  --muted: #b89ca7;
+  --blue: #ff8b72;
+  --toolbar: rgba(25, 16, 22, 0.94);
+  --address: #291923;
+}
+
+body[data-theme="lavender"] {
+  --bg: #12101b;
+  --surface: #201b2f;
+  --surface-hover: #2b2440;
+  --line: #423858;
+  --text: #f5f1ff;
+  --muted: #aaa1bd;
+  --blue: #ad91ff;
+  --toolbar: rgba(18, 16, 27, 0.94);
+  --address: #201b2f;
 }
 
 * {
@@ -42,7 +92,7 @@ input {
   height: 68px;
   padding: 10px clamp(12px, 3vw, 28px);
   border-bottom: 1px solid #1d293b;
-  background: rgba(11, 17, 28, 0.94);
+  background: var(--toolbar);
   backdrop-filter: blur(14px);
 }
 
@@ -95,7 +145,7 @@ input {
   padding: 4px 5px 4px 14px;
   border: 1px solid #304057;
   border-radius: 999px;
-  background: #131e2e;
+  background: var(--address);
 }
 
 .address-form:focus-within {
@@ -361,6 +411,165 @@ input {
 
 body.browsing .home-screen {
   display: none;
+}
+
+.settings-panel {
+  position: fixed;
+  top: 78px;
+  right: clamp(12px, 3vw, 28px);
+  z-index: 30;
+  width: min(370px, calc(100vw - 24px));
+  max-height: calc(100vh - 96px);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+  overflow-y: auto;
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.settings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.settings-kicker {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.setting-section {
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+}
+
+.setting-section h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.theme-options {
+  display: flex;
+  gap: 10px;
+}
+
+.theme-swatch {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+
+.theme-swatch.selected {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.theme-swatch.midnight {
+  background: #75a7ff;
+}
+.theme-swatch.ocean {
+  background: #55c8d5;
+}
+.theme-swatch.forest {
+  background: #69d49a;
+}
+.theme-swatch.sunset {
+  background: #ff8b72;
+}
+.theme-swatch.lavender {
+  background: #ad91ff;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text);
+}
+
+.setting-row span {
+  display: block;
+}
+
+.setting-row strong,
+.setting-row small {
+  display: block;
+}
+
+.setting-row strong {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.setting-row small {
+  max-width: 220px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.setting-row select {
+  max-width: 150px;
+  padding: 8px 28px 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.setting-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.action-button,
+.reset-button {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.action-button:hover,
+.reset-button:hover {
+  border-color: var(--blue);
+  color: var(--text);
+}
+
+.action-button:disabled {
+  color: #596579;
+  cursor: default;
+}
+
+.settings-status {
+  min-height: 18px;
+  margin: 10px 0 0;
+  color: var(--blue);
+  font-size: 11px;
+  text-align: center;
 }
 
 @media (max-width: 720px) {
