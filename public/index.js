@@ -8,10 +8,17 @@ const errorCode = document.getElementById("sj-error-code");
 const loadingPanel = document.getElementById("loading-panel");
 const loadingBar = document.getElementById("loading-bar");
 const loadingStatus = document.getElementById("loading-status");
-const backButton = document.getElementById("back-button");
-const forwardButton = document.getElementById("forward-button");
-const reloadButton = document.getElementById("reload-button");
 const homeButton = document.getElementById("home-button");
+const settingsButton = document.getElementById("settings-button");
+const settingsPanel = document.getElementById("settings-panel");
+const closeSettingsButton = document.getElementById("close-settings");
+const themeOptions = document.getElementById("theme-options");
+const loadingSpeed = document.getElementById("loading-speed");
+const searchEngineSetting = document.getElementById("search-engine");
+const copyAddressButton = document.getElementById("copy-address");
+const clearCacheButton = document.getElementById("clear-cache");
+const resetSettingsButton = document.getElementById("reset-settings");
+const settingsStatus = document.getElementById("settings-status");
 
 let scramjet;
 let connection;
@@ -22,6 +29,83 @@ let loadingFallbackTimer;
 let loadingStartedAt;
 let loadingDuration;
 let loadingCompletionScheduled;
+
+const SETTINGS_KEY = "golden-eagle-settings";
+const defaultSettings = {
+  theme: "midnight",
+  loadingSpeed: "normal",
+  searchEngine: "google",
+};
+const loadingRanges = {
+  fast: [10000, 20000],
+  normal: [20000, 40000],
+  long: [30000, 50000],
+};
+const validThemes = new Set([
+  "midnight",
+  "ocean",
+  "forest",
+  "sunset",
+  "lavender",
+]);
+const validLoadingSpeeds = new Set(["fast", "normal", "long"]);
+const validSearchEngines = new Set(["google", "duckduckgo", "bing"]);
+const searchTemplates = {
+  google: "https://www.google.com/search?q=%s",
+  duckduckgo: "https://duckduckgo.com/?q=%s",
+  bing: "https://www.bing.com/search?q=%s",
+};
+let settings = loadSettings();
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if (!saved || typeof saved !== "object") return { ...defaultSettings };
+    return {
+      theme: validThemes.has(saved.theme) ? saved.theme : defaultSettings.theme,
+      loadingSpeed: validLoadingSpeeds.has(saved.loadingSpeed)
+        ? saved.loadingSpeed
+        : defaultSettings.loadingSpeed,
+      searchEngine: validSearchEngines.has(saved.searchEngine)
+        ? saved.searchEngine
+        : defaultSettings.searchEngine,
+    };
+  } catch (err) {
+    console.warn("Could not load saved settings.", err);
+    return { ...defaultSettings };
+  }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (err) {
+    console.warn("Could not save settings.", err);
+  }
+}
+
+function applySettings() {
+  document.body.dataset.theme = settings.theme;
+  loadingSpeed.value = settings.loadingSpeed;
+  searchEngineSetting.value = settings.searchEngine;
+  searchEngine.value = searchTemplates[settings.searchEngine];
+  copyAddressButton.disabled = !address.value;
+  themeOptions.querySelectorAll("[data-theme]").forEach((button) => {
+    const selected = button.dataset.theme === settings.theme;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function updateSetting(key, value) {
+  settings = { ...settings, [key]: value };
+  saveSettings();
+  applySettings();
+  settingsStatus.textContent = "Settings saved";
+  setTimeout(() => {
+    settingsStatus.textContent = "";
+  }, 1400);
+}
 
 function formatRemainingTime(seconds) {
   if (seconds >= 60)
@@ -45,7 +129,8 @@ function beginLoading() {
   clearInterval(loadingTimer);
   clearTimeout(loadingFallbackTimer);
   loadingStartedAt = performance.now();
-  loadingDuration = 20000 + Math.random() * 20000;
+  const [minimum, maximum] = loadingRanges[settings.loadingSpeed];
+  loadingDuration = minimum + Math.random() * (maximum - minimum);
   loadingCompletionScheduled = false;
   loadingPanel.hidden = false;
   updateLoading(4);
@@ -142,9 +227,6 @@ async function ensureTransport() {
 }
 
 function enableBrowserControls() {
-  backButton.disabled = false;
-  forwardButton.disabled = false;
-  reloadButton.disabled = false;
   homeButton.disabled = false;
 }
 
@@ -186,20 +268,6 @@ async function navigateTo(input) {
   }
 }
 
-function runFrameAction(action) {
-  if (!currentFrame) return;
-
-  beginLoading();
-  currentFrame.frame.style.visibility = "hidden";
-  attachNavigationCompletion();
-
-  try {
-    action();
-  } catch (err) {
-    showLoadingError(err);
-  }
-}
-
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   void navigateTo(address.value);
@@ -211,18 +279,6 @@ document.querySelectorAll("[data-url]").forEach((button) => {
   });
 });
 
-backButton.addEventListener("click", () => {
-  runFrameAction(() => currentFrame.back());
-});
-
-forwardButton.addEventListener("click", () => {
-  runFrameAction(() => currentFrame.forward());
-});
-
-reloadButton.addEventListener("click", () => {
-  runFrameAction(() => currentFrame.reload());
-});
-
 homeButton.addEventListener("click", () => {
   if (!currentFrame) return;
   clearInterval(loadingTimer);
@@ -232,3 +288,81 @@ homeButton.addEventListener("click", () => {
   address.value = "";
   address.focus();
 });
+
+function setSettingsOpen(open) {
+  settingsPanel.hidden = !open;
+  settingsButton.setAttribute("aria-expanded", String(open));
+  if (open) {
+    applySettings();
+    closeSettingsButton.focus();
+  }
+}
+
+settingsButton.addEventListener("click", () => {
+  setSettingsOpen(settingsPanel.hidden);
+});
+
+closeSettingsButton.addEventListener("click", () => {
+  setSettingsOpen(false);
+  settingsButton.focus();
+});
+
+settingsPanel.addEventListener("click", (event) => {
+  if (event.target === settingsPanel) setSettingsOpen(false);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !settingsPanel.hidden) {
+    setSettingsOpen(false);
+    settingsButton.focus();
+  }
+});
+
+themeOptions.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-theme]");
+  if (button) updateSetting("theme", button.dataset.theme);
+});
+
+loadingSpeed.addEventListener("change", () => {
+  updateSetting("loadingSpeed", loadingSpeed.value);
+});
+
+searchEngineSetting.addEventListener("change", () => {
+  updateSetting("searchEngine", searchEngineSetting.value);
+});
+
+copyAddressButton.addEventListener("click", async () => {
+  if (!address.value) return;
+  try {
+    await navigator.clipboard.writeText(address.value);
+    settingsStatus.textContent = "Address copied";
+  } catch (err) {
+    settingsStatus.textContent = "Could not copy address";
+    console.error(err);
+  }
+});
+
+clearCacheButton.addEventListener("click", async () => {
+  if (!("caches" in window)) {
+    settingsStatus.textContent = "Cached data is not available";
+    return;
+  }
+
+  try {
+    const cacheNames = await caches.keys();
+    await Promise.all(cacheNames.map((name) => caches.delete(name)));
+    settingsStatus.textContent = "Cached proxy data cleared";
+  } catch (err) {
+    settingsStatus.textContent = "Could not clear cached data";
+    console.error(err);
+  }
+});
+
+resetSettingsButton.addEventListener("click", () => {
+  settings = { ...defaultSettings };
+  saveSettings();
+  applySettings();
+  settingsStatus.textContent = "Settings reset";
+});
+
+applySettings();
