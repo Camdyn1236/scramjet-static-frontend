@@ -18,8 +18,10 @@ let connection;
 let runtimePromise;
 let currentFrame;
 let loadingTimer;
+let loadingFallbackTimer;
 let loadingStartedAt;
 let loadingDuration;
+let loadingCompletionScheduled;
 
 function formatRemainingTime(seconds) {
   if (seconds >= 60)
@@ -41,8 +43,10 @@ function updateLoading(progress) {
 
 function beginLoading() {
   clearInterval(loadingTimer);
+  clearTimeout(loadingFallbackTimer);
   loadingStartedAt = performance.now();
   loadingDuration = 20000 + Math.random() * 20000;
+  loadingCompletionScheduled = false;
   loadingPanel.hidden = false;
   updateLoading(4);
   loadingTimer = setInterval(() => {
@@ -56,7 +60,10 @@ function beginLoading() {
 }
 
 function finishLoading() {
+  if (loadingCompletionScheduled) return;
+  loadingCompletionScheduled = true;
   clearInterval(loadingTimer);
+  clearTimeout(loadingFallbackTimer);
   const elapsed = performance.now() - loadingStartedAt;
   const remaining = Math.max(0, loadingDuration - elapsed);
   loadingBar.style.width = "96%";
@@ -72,8 +79,15 @@ function finishLoading() {
   }, remaining);
 }
 
+function attachNavigationCompletion() {
+  currentFrame.frame.addEventListener("load", finishLoading, { once: true });
+  currentFrame.addEventListener("navigate", finishLoading, { once: true });
+  loadingFallbackTimer = setTimeout(finishLoading, 5000);
+}
+
 function showLoadingError(err) {
   clearInterval(loadingTimer);
+  clearTimeout(loadingFallbackTimer);
   loadingPanel.hidden = true;
   error.textContent = "Failed to load the proxy.";
   errorCode.textContent = err.toString();
@@ -165,9 +179,7 @@ async function navigateTo(input) {
     address.value = url;
     document.body.classList.add("browsing");
     currentFrame.frame.style.visibility = "hidden";
-    currentFrame.frame.addEventListener("load", finishLoading, {
-      once: true,
-    });
+    attachNavigationCompletion();
     currentFrame.go(url);
   } catch (err) {
     showLoadingError(err);
@@ -179,7 +191,7 @@ function runFrameAction(action) {
 
   beginLoading();
   currentFrame.frame.style.visibility = "hidden";
-  currentFrame.frame.addEventListener("load", finishLoading, { once: true });
+  attachNavigationCompletion();
 
   try {
     action();
