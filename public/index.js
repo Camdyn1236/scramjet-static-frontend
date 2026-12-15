@@ -49,6 +49,7 @@ function beginLoading() {
   loadingCompletionScheduled = false;
   loadingPanel.hidden = false;
   updateLoading(4);
+  loadingFallbackTimer = setTimeout(finishLoading, loadingDuration);
   loadingTimer = setInterval(() => {
     const elapsed = performance.now() - loadingStartedAt;
     const progress = Math.min(
@@ -82,7 +83,6 @@ function finishLoading() {
 function attachNavigationCompletion() {
   currentFrame.frame.addEventListener("load", finishLoading, { once: true });
   currentFrame.addEventListener("navigate", finishLoading, { once: true });
-  loadingFallbackTimer = setTimeout(finishLoading, 5000);
 }
 
 function showLoadingError(err) {
