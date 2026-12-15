@@ -11,6 +11,7 @@ const loadingStatus = document.getElementById("loading-status");
 const backButton = document.getElementById("back-button");
 const forwardButton = document.getElementById("forward-button");
 const reloadButton = document.getElementById("reload-button");
+const homeButton = document.getElementById("home-button");
 
 let scramjet;
 let connection;
@@ -130,6 +131,7 @@ function enableBrowserControls() {
   backButton.disabled = false;
   forwardButton.disabled = false;
   reloadButton.disabled = false;
+  homeButton.disabled = false;
 }
 
 function createProxyFrame() {
@@ -207,4 +209,14 @@ forwardButton.addEventListener("click", () => {
 
 reloadButton.addEventListener("click", () => {
   runFrameAction(() => currentFrame.reload());
+});
+
+homeButton.addEventListener("click", () => {
+  if (!currentFrame) return;
+  clearInterval(loadingTimer);
+  loadingPanel.hidden = true;
+  currentFrame.frame.style.visibility = "hidden";
+  document.body.classList.remove("browsing");
+  address.value = "";
+  address.focus();
 });
