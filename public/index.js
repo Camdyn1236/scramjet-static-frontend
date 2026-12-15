@@ -50,7 +50,7 @@ function updateLoading(progress) {
 
 function beginLoading() {
 	loadingStartedAt = performance.now();
-	loadingDuration = 50000 + Math.random() * 30000;
+	loadingDuration = 20000 + Math.random() * 20000;
 	loadingPanel.hidden = false;
 	updateLoading(4);
 	loadingTimer = setInterval(() => {
