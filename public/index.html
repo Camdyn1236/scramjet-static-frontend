@@ -1,61 +1,183 @@
 <!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-		/>
-		<title>Golden Eagle Proxy</title>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
+    />
+    <title>Golden Eagle Proxy</title>
+    <link rel="stylesheet" href="index.css?v=2" />
+    <script src="register-sw.js" defer></script>
+    <script src="search.js" defer></script>
+    <script src="config.js" defer></script>
+    <script src="index.js?v=8" defer></script>
+  </head>
 
-		<link rel="shortcut icon" content="favicon.webp" />
+  <body>
+    <header id="browser-toolbar" class="browser-toolbar">
+      <div class="toolbar-controls">
+        <button
+          id="back-button"
+          class="icon-button"
+          type="button"
+          aria-label="Go back"
+          title="Go back"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          id="forward-button"
+          class="icon-button"
+          type="button"
+          aria-label="Go forward"
+          title="Go forward"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+        <button
+          id="reload-button"
+          class="icon-button"
+          type="button"
+          aria-label="Reload proxy page"
+          title="Reload proxy page"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 10-2.34 5.66" />
+            <path d="M20 4v7h-7" />
+          </svg>
+        </button>
+      </div>
 
-		<link rel="stylesheet" href="index.css" />
-		<script src="register-sw.js" defer></script>
-		<script src="search.js" defer></script>
-		<script src="config.js" defer></script>
-		<script src="index.js?v=7" defer></script>
-	</head>
+      <form id="sj-form" class="address-form">
+        <input
+          id="sj-search-engine"
+          value="https://www.google.com/search?q=%s"
+          type="hidden"
+        />
+        <span class="address-shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 3l7 3v5c0 4.6-2.8 8.4-7 10-4.2-1.6-7-5.4-7-10V6l7-3z"
+            />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <input
+          id="sj-address"
+          type="text"
+          aria-label="Search or enter a website"
+          placeholder="Search or enter a website"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="go-button" type="submit" aria-label="Go">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+    </header>
 
-	<body>
-			<div>
-			<div
-				title="Golden Eagle Proxy"
-				class="flex-center logo-wrapper header-center"
-			>
-				<img
-					class="logo"
-					src="https://instasize.com/api/image/f458c4ffd55207110f3a2e508b08cd0e7fa050ae4fa4c546564a5605619c5121.webp"
-					alt="Golden Eagle Proxy"
-				/>
-				<h1>Golden Eagle Proxy</h1>
-				<span class="creator">by Camdyn Kron</span>
-			</div>
+    <main id="home-screen" class="home-screen">
+      <section class="hero">
+        <div class="brand-orbit" aria-hidden="true">
+          <span>GE</span>
+        </div>
+        <p class="eyebrow">PRIVATE BROWSING, SIMPLIFIED</p>
+        <h1>Explore without limits.</h1>
+        <p class="hero-copy">Search the web or choose a destination below.</p>
+      </section>
 
-			<form id="sj-form" class="flex-center">
-				<input
-					id="sj-search-engine"
-					value="https://www.google.com/search?q=%s"
-					type="hidden"
-				/>
-				<input id="sj-address" type="text" aria-label="Website address" />
-			</form>
-			<div id="loading-panel" class="loading-panel" hidden>
-				<div class="loading-label">Loading website</div>
-				<div class="loading-track" aria-hidden="true">
-					<div id="loading-bar" class="loading-bar"></div>
-				</div>
-				<div id="loading-status" class="loading-status" role="status">
-					0% · Calculating time remaining
-				</div>
-			</div>
-			<div class="error-message">
-				<p id="sj-error"></p>
-				<pre id="sj-error-code"></pre>
-			</div>
-			<footer>
-				<span>Credits to Scramjet</span>
-			</footer>
-			</div>
-	</body>
+      <section class="presets-section" aria-labelledby="presets-title">
+        <div class="section-heading">
+          <h2 id="presets-title">Quick destinations</h2>
+          <span>Choose a favorite</span>
+        </div>
+        <div class="preset-grid">
+          <button
+            class="preset-card youtube"
+            type="button"
+            data-url="https://www.youtube.com"
+          >
+            <span class="preset-icon">▶</span>
+            <span><strong>YouTube</strong><small>Videos & music</small></span>
+          </button>
+          <button
+            class="preset-card google"
+            type="button"
+            data-url="https://www.google.com"
+          >
+            <span class="preset-icon">G</span>
+            <span><strong>Google</strong><small>Search the web</small></span>
+          </button>
+          <button
+            class="preset-card discord"
+            type="button"
+            data-url="https://discord.com/app"
+          >
+            <span class="preset-icon">D</span>
+            <span
+              ><strong>Discord</strong><small>Chat with friends</small></span
+            >
+          </button>
+          <button
+            class="preset-card reddit"
+            type="button"
+            data-url="https://www.reddit.com"
+          >
+            <span class="preset-icon">R</span>
+            <span
+              ><strong>Reddit</strong><small>Trending discussions</small></span
+            >
+          </button>
+          <button
+            class="preset-card wikipedia"
+            type="button"
+            data-url="https://www.wikipedia.org"
+          >
+            <span class="preset-icon">W</span>
+            <span
+              ><strong>Wikipedia</strong><small>Knowledge for all</small></span
+            >
+          </button>
+          <button
+            class="preset-card twitch"
+            type="button"
+            data-url="https://www.twitch.tv"
+          >
+            <span class="preset-icon">T</span>
+            <span><strong>Twitch</strong><small>Live streams</small></span>
+          </button>
+        </div>
+      </section>
+
+      <div class="error-message">
+        <p id="sj-error"></p>
+        <pre id="sj-error-code"></pre>
+      </div>
+    </main>
+
+    <div id="loading-panel" class="loading-panel" hidden>
+      <div class="loading-card">
+        <div class="loading-brand">
+          <span class="loading-orb"></span>
+          <span>Connecting securely</span>
+        </div>
+        <div class="loading-track" aria-hidden="true">
+          <div id="loading-bar" class="loading-bar"></div>
+        </div>
+        <div id="loading-status" class="loading-status" role="status">
+          0% · Calculating time remaining
+        </div>
+      </div>
+    </div>
+  </body>
 </html>
