@@ -213,17 +213,14 @@ input {
 }
 
 .brand-mark {
-  display: grid;
   width: 58px;
   height: 58px;
   flex: 0 0 auto;
-  place-items: center;
+  padding: 6px;
   border: 1px solid #38506f;
   border-radius: 15px;
   background: #18263a;
-  color: #dce7f7;
-  font-weight: 600;
-  letter-spacing: -1px;
+  object-fit: contain;
 }
 
 .site-name {
@@ -238,6 +235,12 @@ input {
   font-size: clamp(28px, 4vw, 40px);
   font-weight: 600;
   letter-spacing: -0.035em;
+}
+
+.made-by {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .quick-links {
