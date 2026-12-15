@@ -1,148 +1,210 @@
 "use strict";
-/**
- * @type {HTMLFormElement}
- */
+
 const form = document.getElementById("sj-form");
-/**
- * @type {HTMLInputElement}
- */
 const address = document.getElementById("sj-address");
-/**
- * @type {HTMLInputElement}
- */
 const searchEngine = document.getElementById("sj-search-engine");
-/**
- * @type {HTMLParagraphElement}
- */
 const error = document.getElementById("sj-error");
-/**
- * @type {HTMLPreElement}
- */
 const errorCode = document.getElementById("sj-error-code");
 const loadingPanel = document.getElementById("loading-panel");
 const loadingBar = document.getElementById("loading-bar");
 const loadingStatus = document.getElementById("loading-status");
+const backButton = document.getElementById("back-button");
+const forwardButton = document.getElementById("forward-button");
+const reloadButton = document.getElementById("reload-button");
 
 let scramjet;
 let connection;
 let runtimePromise;
+let currentFrame;
 let loadingTimer;
 let loadingStartedAt;
 let loadingDuration;
 
 function formatRemainingTime(seconds) {
-	if (seconds >= 60)
-		return `about ${Math.ceil(seconds / 60)} minute(s) remaining`;
-	return `about ${Math.max(1, seconds)} second(s) remaining`;
+  if (seconds >= 60)
+    return `about ${Math.ceil(seconds / 60)} minute(s) remaining`;
+  return `about ${Math.max(1, seconds)} second(s) remaining`;
 }
 
 function updateLoading(progress) {
-	const elapsedSeconds = (performance.now() - loadingStartedAt) / 1000;
-	const remainingSeconds = Math.ceil(
-		Math.max(0, loadingDuration / 1000 - elapsedSeconds),
-	);
-	loadingBar.style.width = `${progress}%`;
-	loadingStatus.textContent =
-		progress >= 99
-			? "100% · Complete"
-			: `${Math.round(progress)}% · ${formatRemainingTime(remainingSeconds)}`;
+  const elapsedSeconds = (performance.now() - loadingStartedAt) / 1000;
+  const remainingSeconds = Math.ceil(
+    Math.max(0, loadingDuration / 1000 - elapsedSeconds),
+  );
+  loadingBar.style.width = `${progress}%`;
+  loadingStatus.textContent =
+    progress >= 99
+      ? "100% · Complete"
+      : `${Math.round(progress)}% · ${formatRemainingTime(remainingSeconds)}`;
 }
 
 function beginLoading() {
-	loadingStartedAt = performance.now();
-	loadingDuration = 20000 + Math.random() * 20000;
-	loadingPanel.hidden = false;
-	updateLoading(4);
-	loadingTimer = setInterval(() => {
-		const elapsed = performance.now() - loadingStartedAt;
-		const progress = Math.min(
-			92,
-			4 + Math.sqrt(elapsed / loadingDuration) * 88,
-		);
-		updateLoading(progress);
-	}, 500);
+  clearInterval(loadingTimer);
+  loadingStartedAt = performance.now();
+  loadingDuration = 20000 + Math.random() * 20000;
+  loadingPanel.hidden = false;
+  updateLoading(4);
+  loadingTimer = setInterval(() => {
+    const elapsed = performance.now() - loadingStartedAt;
+    const progress = Math.min(
+      92,
+      4 + Math.sqrt(elapsed / loadingDuration) * 88,
+    );
+    updateLoading(progress);
+  }, 500);
 }
 
 function finishLoading() {
-	clearInterval(loadingTimer);
-	const elapsed = performance.now() - loadingStartedAt;
-	const remaining = Math.max(0, loadingDuration - elapsed);
-	loadingBar.style.width = "96%";
-	loadingStatus.textContent = `96% · Finishing in ${formatRemainingTime(
-		Math.ceil(remaining / 1000)
-	)}`;
-	setTimeout(() => {
-		updateLoading(100);
-		document.getElementById("sj-frame").style.visibility = "visible";
-		setTimeout(() => {
-			loadingPanel.hidden = true;
-		}, 700);
-	}, remaining);
+  clearInterval(loadingTimer);
+  const elapsed = performance.now() - loadingStartedAt;
+  const remaining = Math.max(0, loadingDuration - elapsed);
+  loadingBar.style.width = "96%";
+  loadingStatus.textContent = `96% · Finishing in ${formatRemainingTime(
+    Math.ceil(remaining / 1000),
+  )}`;
+  setTimeout(() => {
+    updateLoading(100);
+    currentFrame.frame.style.visibility = "visible";
+    setTimeout(() => {
+      loadingPanel.hidden = true;
+    }, 700);
+  }, remaining);
+}
+
+function showLoadingError(err) {
+  clearInterval(loadingTimer);
+  loadingPanel.hidden = true;
+  error.textContent = "Failed to load the proxy.";
+  errorCode.textContent = err.toString();
+  console.error(err);
 }
 
 function loadScript(source) {
-	return new Promise((resolve, reject) => {
-		const script = document.createElement("script");
-		script.src = source;
-		script.onload = resolve;
-		script.onerror = () => reject(new Error(`Failed to load ${source}`));
-		document.head.appendChild(script);
-	});
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`Failed to load ${source}`));
+    document.head.appendChild(script);
+  });
 }
 
 async function loadRuntime() {
-	if (!runtimePromise) {
-		runtimePromise = Promise.all([
-			loadScript("/scram/scramjet.all.js"),
-			loadScript("/baremux/index.js"),
-		]);
-	}
+  if (!runtimePromise) {
+    runtimePromise = (async () => {
+      await Promise.all([
+        loadScript("/scram/scramjet.all.js"),
+        loadScript("/baremux/index.js"),
+      ]);
+      const { ScramjetController } = $scramjetLoadController();
+      scramjet = new ScramjetController({
+        files: {
+          wasm: "/scram/scramjet.wasm.wasm",
+          all: "/scram/scramjet.all.js",
+          sync: "/scram/scramjet.sync.js",
+        },
+      });
+      await scramjet.init();
+      connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+    })();
+  }
 
-	await runtimePromise;
-	const { ScramjetController } = $scramjetLoadController();
-	scramjet = new ScramjetController({
-		files: {
-			wasm: "/scram/scramjet.wasm.wasm",
-			all: "/scram/scramjet.all.js",
-			sync: "/scram/scramjet.sync.js",
-		},
-	});
-	scramjet.init();
-	connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+  await runtimePromise;
 }
 
-form.addEventListener("submit", async (event) => {
-	event.preventDefault();
-	beginLoading();
+async function ensureTransport() {
+  if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
+    const wispUrl =
+      globalThis._CONFIG?.wispUrl ??
+      (location.protocol === "https:" ? "wss" : "ws") +
+        "://" +
+        location.host +
+        "/wisp/";
+    await connection.setTransport("/libcurl/index.mjs", [
+      { websocket: wispUrl },
+    ]);
+  }
+}
 
-	try {
-		await Promise.all([registerSW(), loadRuntime()]);
-	} catch (err) {
-		clearInterval(loadingTimer);
-		error.textContent = "Failed to register service worker.";
-		errorCode.textContent = err.toString();
-		throw err;
-	}
+function enableBrowserControls() {
+  backButton.disabled = false;
+  forwardButton.disabled = false;
+  reloadButton.disabled = false;
+}
 
-	const url = search(address.value, searchEngine.value);
+function createProxyFrame() {
+  currentFrame = scramjet.createFrame();
+  currentFrame.frame.id = "sj-frame";
+  currentFrame.frame.style.visibility = "hidden";
+  currentFrame.addEventListener("urlchange", (event) => {
+    address.value = event.url;
+  });
+  document.body.appendChild(currentFrame.frame);
+  enableBrowserControls();
+}
 
-	let wispUrl = globalThis._CONFIG?.wispUrl;
-	if (!wispUrl) {
-		wispUrl =
-			(location.protocol === "https:" ? "wss" : "ws") +
-			"://" +
-			location.host +
-			"/wisp/";
-	}
-	if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
-		await connection.setTransport("/libcurl/index.mjs", [
-			{ websocket: wispUrl },
-		]);
-	}
-	const frame = scramjet.createFrame();
-	frame.frame.id = "sj-frame";
-	frame.frame.style.visibility = "hidden";
-	frame.frame.addEventListener("load", finishLoading, { once: true });
-	document.body.appendChild(frame.frame);
-	frame.go(url);
+async function prepareProxy() {
+  await Promise.all([registerSW(), loadRuntime()]);
+  await ensureTransport();
+  if (!currentFrame) createProxyFrame();
+}
+
+async function navigateTo(input) {
+  const target = input.trim();
+  if (!target) return;
+
+  beginLoading();
+  error.textContent = "";
+  errorCode.textContent = "";
+
+  try {
+    await prepareProxy();
+    const url = search(target, searchEngine.value);
+    address.value = url;
+    document.body.classList.add("browsing");
+    currentFrame.frame.style.visibility = "hidden";
+    currentFrame.frame.addEventListener("load", finishLoading, {
+      once: true,
+    });
+    currentFrame.go(url);
+  } catch (err) {
+    showLoadingError(err);
+  }
+}
+
+function runFrameAction(action) {
+  if (!currentFrame) return;
+
+  beginLoading();
+  currentFrame.frame.style.visibility = "hidden";
+  currentFrame.frame.addEventListener("load", finishLoading, { once: true });
+
+  try {
+    action();
+  } catch (err) {
+    showLoadingError(err);
+  }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void navigateTo(address.value);
+});
+
+document.querySelectorAll("[data-url]").forEach((button) => {
+  button.addEventListener("click", () => {
+    void navigateTo(button.dataset.url);
+  });
+});
+
+backButton.addEventListener("click", () => {
+  runFrameAction(() => currentFrame.back());
+});
+
+forwardButton.addEventListener("click", () => {
+  runFrameAction(() => currentFrame.forward());
+});
+
+reloadButton.addEventListener("click", () => {
+  runFrameAction(() => currentFrame.reload());
 });
