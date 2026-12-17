@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Golden Eagle Proxy</title>
+    <link
+      rel="icon"
+      href="https://instasize.com/api/image/f458c4ffd55207110f3a2e508b08cd0e7fa050ae4fa4c546564a5605619c5121.webp"
+    />
     <link rel="stylesheet" href="index.css?v=6" />
     <script src="register-sw.js" defer></script>
     <script src="search.js" defer></script>
@@ -181,21 +185,60 @@
     </aside>
 
     <main id="home-screen" class="home-screen">
-      <div class="intro">
+      <nav class="workspace-rail" aria-label="Workspace navigation">
         <img
-          class="brand-mark"
+          class="rail-brand"
           src="https://instasize.com/api/image/f458c4ffd55207110f3a2e508b08cd0e7fa050ae4fa4c546564a5605619c5121.webp"
-          alt="Golden Eagle logo"
+          alt="Golden Eagle Proxy"
         />
+        <button class="rail-button active" type="button" aria-label="Home" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11l9-8 9 8M5 10v10h14V10M9 20v-6h6v6" />
+          </svg>
+        </button>
+        <button class="rail-button" type="button" aria-label="Workspace" title="Workspace">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 9h18M8 9v11" />
+          </svg>
+        </button>
+      </nav>
+
+      <div class="home-meta" aria-live="off">
         <div>
-          <p class="site-name">Golden Eagle</p>
-          <h1>Where do you want to go?</h1>
-          <p class="made-by">Made by Camdyn Kron</p>
+          <div id="home-clock" class="home-clock">--:--</div>
+          <p id="home-date" class="home-date"></p>
         </div>
       </div>
 
+      <section class="hero" aria-labelledby="home-title">
+        <img
+          class="brand-mark"
+          src="https://instasize.com/api/image/f458c4ffd55207110f3a2e508b08cd0e7fa050ae4fa4c546564a5605619c5121.webp"
+          alt="Golden Eagle Proxy logo"
+        />
+        <p class="hero-kicker">Private gateway</p>
+        <h1 id="home-title">Golden <span>Eagle</span></h1>
+        <p class="creator-line">Made by Camdyn Kron</p>
+        <form id="home-search-form" class="hero-search">
+          <input
+            id="home-address"
+            type="text"
+            aria-label="Search or enter a website"
+            placeholder="Search or enter address"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="submit" aria-label="Go">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
       <section class="quick-links" aria-labelledby="quick-links-title">
-        <h2 id="quick-links-title">Quick links</h2>
+        <h2 id="quick-links-title">Popular destinations</h2>
         <div class="preset-grid">
           <button
             class="preset-card"
@@ -283,6 +326,10 @@
         <p id="sj-error"></p>
         <pre id="sj-error-code"></pre>
       </div>
+      <footer class="site-footer">
+        <span>Made by Camdyn Kron</span>
+        <a href="credits.html">Credits to Scramjet</a>
+      </footer>
     </main>
 
     <div id="loading-panel" class="loading-panel" hidden>
